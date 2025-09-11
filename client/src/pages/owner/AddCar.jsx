@@ -146,7 +146,7 @@ const AddCar = () => {
         <div className='flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 w-full'>
           <label htmlFor="car-image" className='cursor-pointer'>
             <img src={image ? URL.createObjectURL(image) : assets.upload_icon} alt="" className='h-16 sm:h-20 w-16 sm:w-20 rounded-lg object-cover border-2 border-dashed border-gray-300 hover:border-primary transition-colors'/>
-            <input type="file" id="car-image" accept="image/jpeg,image/jpg,image/png,image/webp" hidden onChange={e=> setImage(e.target.files[0])}/>
+            <input type="file" id="car-image" accept="image/jpeg,image/jpg,image/png,image/avif,image/webp" hidden onChange={e=> setImage(e.target.files[0])}/>
           </label>
           <div>
             <p className='text-sm sm:text-base text-gray-700 font-medium'>Upload Car Image *</p>
