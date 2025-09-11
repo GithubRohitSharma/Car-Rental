@@ -5,35 +5,38 @@ import { useAppContext } from '../../context/AppContext'
 import { stateCityMapping, statesList } from '../../data/stateCityMapping'
 import toast from 'react-hot-toast'
 import { validateImageFile } from '../../utils/errorHandling'
+import { useForm } from 'react-hook-form'
 
 const AddCar = () => {
 
   const {axios, currency} = useAppContext()
 
   const [image, setImage] = useState(null)
-  const [car, setCar] = useState({
-    brand: '',
-    model: '',
-    year: '',
-    pricePerDay: '',
-    category: '',
-    transmission: '',
-    fuel_type: '',
-    seating_capacity: '',
-    location: '',
-    address: {
-      street: '',
-      city: '',
-      state: '',
-      zipCode: '',
-      landmark: ''
-    },
-    description: '',
+
+  const { register, handleSubmit, reset, watch, setValue, getValues } = useForm({
+    defaultValues: {
+      brand: '',
+      model: '',
+      year: '',
+      pricePerDay: '',
+      category: '',
+      transmission: '',
+      fuel_type: '',
+      seating_capacity: '',
+      location: '',
+      address: {
+        street: '',
+        city: '',
+        state: '',
+        zipCode: '',
+        landmark: ''
+      },
+      description: '',
+    }
   })
 
   const [isLoading, setIsLoading] = useState(false)
-  const onSubmitHandler = async (e)=>{
-    e.preventDefault()
+  const onSubmitHandler = async (data)=>{
     if(isLoading) return null
 
     // Frontend validation with user-friendly messages
@@ -42,37 +45,37 @@ const AddCar = () => {
       return
     }
 
-    if (!car.category) {
+    if (!data.category) {
       toast.error('Please select a car category')
       return
     }
 
-    if (!car.transmission) {
+    if (!data.transmission) {
       toast.error('Please select transmission type')
       return
     }
 
-    if (!car.fuel_type) {
+    if (!data.fuel_type) {
       toast.error('Please select fuel type')
       return
     }
 
-    if (!car.location || !car.address.state) {
+    if (!data.location || !data.address?.state) {
       toast.error('Please select both state and city for pickup location')
       return
     }
 
-    if (car.year && (car.year < 1900 || car.year > new Date().getFullYear() + 1)) {
+    if (data.year && (data.year < 1900 || data.year > new Date().getFullYear() + 1)) {
       toast.error('Please enter a valid model year')
       return
     }
 
-    if (car.pricePerDay && car.pricePerDay <= 0) {
+    if (data.pricePerDay && data.pricePerDay <= 0) {
       toast.error('Daily price must be greater than 0')
       return
     }
 
-    if (car.seating_capacity && (car.seating_capacity < 1 || car.seating_capacity > 50)) {
+    if (data.seating_capacity && (data.seating_capacity < 1 || data.seating_capacity > 50)) {
       toast.error('Seating capacity must be between 1 and 50')
       return
     }
@@ -86,34 +89,16 @@ const AddCar = () => {
     try {
       const formData = new FormData()
       formData.append('image', image)
-      formData.append('carData', JSON.stringify(car))
+      formData.append('carData', JSON.stringify(data))
 
-      const {data} = await axios.post('/api/owner/add-car', formData)
+      const {data: res} = await axios.post('/api/owner/add-car', formData)
 
-      if(data.success){
-        toast.success(data.message)
+      if(res.success){
+        toast.success(res.message)
         setImage(null)
-        setCar({
-          brand: '',
-          model: '',
-          year: '',
-          pricePerDay: '',
-          category: '',
-          transmission: '',
-          fuel_type: '',
-          seating_capacity: '',
-          location: '',
-          address: {
-            street: '',
-            city: '',
-            state: '',
-            zipCode: '',
-            landmark: ''
-          },
-          description: '',
-        })
+        reset()
       }else{
-        toast.error(data.message)
+        toast.error(res.message)
       }
     } catch (error) {
       console.error('Error adding car:', error)
@@ -140,7 +125,7 @@ const AddCar = () => {
 
       <Title title="Add New Car" subTitle="Fill in details to list a new car for booking, including pricing, availability, and car specifications."/>
 
-      <form onSubmit={onSubmitHandler} className='flex flex-col gap-4 sm:gap-5 text-gray-500 text-sm mt-6 max-w-2xl'>
+      <form onSubmit={handleSubmit(onSubmitHandler)} className='flex flex-col gap-4 sm:gap-5 text-gray-500 text-sm mt-6 max-w-2xl'>
 
         {/* Car Image */}
         <div className='flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 w-full'>
@@ -150,7 +135,7 @@ const AddCar = () => {
           </label>
           <div>
             <p className='text-sm sm:text-base text-gray-700 font-medium'>Upload Car Image *</p>
-            <p className='text-xs sm:text-sm text-gray-500'>Click to upload a picture of your car (Max 5MB, JPEG/PNG/WebP)</p>
+            <p className='text-xs sm:text-sm text-gray-500'>Click to upload a picture of your car (Max 5MB, JPEG/PNG/AVIF/WebP)</p>
             {!image && (
               <p className='text-xs text-red-500 mt-1'>Car image is required</p>
             )}
@@ -161,28 +146,28 @@ const AddCar = () => {
         <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6'>
           <div className='flex flex-col w-full'>
             <label>Brand</label>
-            <input type="text" placeholder="e.g. BMW, Mercedes, Audi..." required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' value={car.brand} onChange={e=> setCar({...car, brand: e.target.value})}/>
+            <input {...register('brand')} type="text" placeholder="e.g. BMW, Mercedes, Audi..." required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' />
           </div>
           <div className='flex flex-col w-full'>
             <label>Model</label>
-            <input type="text" placeholder="e.g. X5, E-Class, M4..." required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' value={car.model} onChange={e=> setCar({...car, model: e.target.value})}/>
+            <input {...register('model')} type="text" placeholder="e.g. X5, E-Class, M4..." required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' />
           </div>
-          
+
         </div>
 
         {/* Car Year, Price, Category */}
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6'>
           <div className='flex flex-col w-full'>
             <label>Model Year</label>
-            <input type="number" placeholder="2025" required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' value={car.year} onChange={e=> setCar({...car, year: e.target.value})}/>
+            <input {...register('year')} type="number" placeholder="2025" required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' />
           </div>
           <div className='flex flex-col w-full'>
             <label>Daily Price ({currency})</label>
-            <input type="number" placeholder="100" required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' value={car.pricePerDay} onChange={e=> setCar({...car, pricePerDay: e.target.value})}/>
+            <input {...register('pricePerDay')} type="number" placeholder="100" required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' />
           </div>
           <div className='flex flex-col w-full'>
             <label>Category</label>
-            <select onChange={e=> setCar({...car, category: e.target.value})} value={car.category} className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' required>
+            <select {...register('category')} className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' required>
               <option value="">Select a category</option>
               <option value="Sedan">Sedan</option>
               <option value="SUV">SUV</option>
@@ -200,7 +185,7 @@ const AddCar = () => {
         <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6'>
           <div className='flex flex-col w-full'>
             <label>Transmission</label>
-            <select onChange={e=> setCar({...car, transmission: e.target.value})} value={car.transmission} className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' required>
+            <select {...register('transmission')} className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' required>
               <option value="">Select a transmission</option>
               <option value="Automatic">Automatic</option>
               <option value="Manual">Manual</option>
@@ -209,7 +194,7 @@ const AddCar = () => {
           </div>
           <div className='flex flex-col w-full'>
             <label>Fuel Type</label>
-            <select onChange={e=> setCar({...car, fuel_type: e.target.value})} value={car.fuel_type} className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' required>
+            <select {...register('fuel_type')} className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' required>
               <option value="">Select a fuel type</option>
               <option value="Gas">Gas</option>
               <option value="Diesel">Diesel</option>
@@ -220,7 +205,7 @@ const AddCar = () => {
           </div>
           <div className='flex flex-col w-full'>
             <label>Seating Capacity</label>
-            <input type="number" placeholder="4" required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' value={car.seating_capacity} onChange={e=> setCar({...car, seating_capacity: e.target.value})}/>
+            <input {...register('seating_capacity')} type="number" placeholder="4" required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' />
           </div>
         </div>
 
@@ -233,15 +218,13 @@ const AddCar = () => {
               <div className='flex flex-col'>
                 <label className='text-sm text-gray-600'>State *</label>
                 <select
+                  {...register('address.state')}
                   onChange={e=> {
                     const selectedState = e.target.value;
-                    setCar({
-                      ...car,
-                      address: {...car.address, state: selectedState, city: ''},
-                      location: '' // Reset city selection when state changes
-                    })
+                    setValue('address.state', selectedState)
+                    setValue('address.city', '')
+                    setValue('location', '')
                   }}
-                  value={car.address.state}
                   className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none'
                   required
                 >
@@ -255,25 +238,22 @@ const AddCar = () => {
               <div className='flex flex-col'>
                 <label className='text-sm text-gray-600'>Main Pickup City *</label>
                 <select
-                  onChange={e=> {
-                    const selectedCity = e.target.value;
-                    setCar({...car, location: selectedCity, address: {...car.address, city: selectedCity}})
-                  }}
-                  value={car.location}
+                  {...register('location')}
+                  onChange={e=> { const selectedCity = e.target.value; setValue('location', selectedCity); setValue('address.city', selectedCity); }}
                   className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none'
                   required
-                  disabled={!car.address.state}
+                  disabled={!watch('address.state')}
                 >
                   <option value="">
-                    {car.address.state ? 'Select pickup city' : 'Select state first'}
+                    {watch('address.state') ? 'Select pickup city' : 'Select state first'}
                   </option>
-                  {car.address.state && stateCityMapping[car.address.state] &&
-                    stateCityMapping[car.address.state].map((city, index) => (
+                  {watch('address.state') && stateCityMapping[watch('address.state')] &&
+                    stateCityMapping[watch('address.state')].map((city, index) => (
                       <option key={index} value={city}>{city}</option>
                     ))
                   }
                 </select>
-                {!car.address.state && (
+                {!watch('address.state') && (
                   <p className='text-xs text-gray-500 mt-1'>Please select a state first to see available cities</p>
                 )}
               </div>
@@ -284,22 +264,20 @@ const AddCar = () => {
               <div className='flex flex-col'>
                 <label className='text-sm text-gray-600'>Street Address</label>
                 <input
+                  {...register('address.street')}
                   type="text"
                   placeholder="e.g. 123 Main Street, Area Name"
                   className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none'
-                  value={car.address.street}
-                  onChange={e=> setCar({...car, address: {...car.address, street: e.target.value}})}
                 />
               </div>
 
               <div className='flex flex-col'>
                 <label className='text-sm text-gray-600'>ZIP Code</label>
                 <input
+                  {...register('address.zipCode')}
                   type="text"
                   placeholder="e.g. 110001"
                   className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none'
-                  value={car.address.zipCode}
-                  onChange={e=> setCar({...car, address: {...car.address, zipCode: e.target.value}})}
                 />
               </div>
             </div>
@@ -307,21 +285,20 @@ const AddCar = () => {
             <div className='flex flex-col mt-4'>
               <label className='text-sm text-gray-600'>Landmark (Optional)</label>
               <input
+                {...register('address.landmark')}
                 type="text"
                 placeholder="e.g. Near Metro Station, Shopping Mall"
                 className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none'
-                value={car.address.landmark}
-                onChange={e=> setCar({...car, address: {...car.address, landmark: e.target.value}})}
               />
             </div>
          </div>
         {/* Car Description */}
          <div className='flex flex-col w-full'>
             <label>Description</label>
-            <textarea rows={5} placeholder="e.g. A luxurious SUV with a spacious interior and a powerful engine." required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none' value={car.description} onChange={e=> setCar({...car, description: e.target.value})}></textarea>
+            <textarea {...register('description')} rows={5} placeholder="e.g. A luxurious SUV with a spacious interior and a powerful engine." required className='px-3 py-2 mt-1 border border-borderColor rounded-md outline-none'></textarea>
           </div>
 
-        <button className='flex items-center gap-2 px-4 py-2.5 mt-4 bg-primary text-white rounded-md font-medium w-max cursor-pointer'>
+        <button type="submit" className='flex items-center gap-2 px-4 py-2.5 mt-4 bg-primary text-white rounded-md font-medium w-max cursor-pointer'>
           <img src={assets.tick_icon} alt="" />
           {isLoading ? 'Listing...' : 'List Your Car'}
         </button>

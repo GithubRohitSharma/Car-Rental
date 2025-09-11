@@ -86,8 +86,8 @@ export const validateFormFields = (formData, requiredFields) => {
 export const validateImageFile = (file, options = {}) => {
   const {
     maxSize = 5 * 1024 * 1024, // 5MB default
-    allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
-    allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp']
+    allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif'],
+    allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.avif']
   } = options;
 
   if (!file) {
@@ -109,7 +109,7 @@ export const validateImageFile = (file, options = {}) => {
   const isValidExtension = allowedExtensions.includes(fileExtension);
 
   if (!isValidMimeType && !isValidExtension) {
-    toast.error(`Please upload a valid image file (JPEG, PNG, or WebP). Detected type: ${file.type}, extension: ${fileExtension}`);
+    toast.error(`Please upload a valid image file (JPEG, PNG, AVIF, or WebP). Detected type: ${file.type}, extension: ${fileExtension}`);
     return false;
   }
 

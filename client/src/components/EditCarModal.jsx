@@ -201,14 +201,14 @@ const EditCarModal = ({ isOpen, onClose, carData, onCarUpdated }) => {
                       <input
                         type="file"
                         id="car-image"
-                        accept="image/jpeg,image/jpg,image/png,image/webp"
+                        accept="image/jpeg,image/jpg,image/png,image/avif,image/webp"
                         hidden
                         onChange={e => setImage(e.target.files[0])}
                       />
                     </label>
                     <div>
                       <p className="text-sm font-medium text-gray-700">Upload New Image</p>
-                      <p className="text-xs text-gray-500">Click to replace current image (Max 5MB, JPEG/PNG/WebP)</p>
+                      <p className="text-xs text-gray-500">Click to replace current image (Max 5MB, JPEG/PNG/AVIF/WebP)</p>
                     </div>
                   </div>
                 </div>
