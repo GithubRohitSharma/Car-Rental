@@ -47,7 +47,7 @@ export const addCar = async (req, res)=>{
         }
 
         // Validate file type
-        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif'];
         if (!allowedTypes.includes(imageFile.mimetype)) {
             return res.json({success: false, message: "Invalid image format. Please upload JPEG, PNG, or WebP images only."})
         }
@@ -250,7 +250,7 @@ export const editCar = async (req, res) => {
             }
 
             // Validate file type
-            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif'];
             if (!allowedTypes.includes(imageFile.mimetype)) {
                 return res.json({success: false, message: "Invalid image format. Please upload JPEG, PNG, or WebP images only."})
             }
@@ -380,7 +380,7 @@ export const updateUserImage = async (req, res)=>{
         }
 
         // Validate file type
-        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif'];
         if (!allowedTypes.includes(imageFile.mimetype)) {
             return res.json({success: false, message: "Invalid image format. Please upload JPEG, PNG, or WebP images only."})
         }
