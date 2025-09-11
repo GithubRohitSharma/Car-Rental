@@ -11,7 +11,7 @@ const upload = multer({
         if (allowedTypes.includes(file.mimetype)) {
             cb(null, true);
         } else {
-            cb(new Error('Invalid file type. Please upload JPEG, PNG, or WebP images only.'), false);
+            cb(new Error('Invalid file type. Please upload JPEG, PNG, AVIF or WebP images only.'), false);
         }
     }
 });
