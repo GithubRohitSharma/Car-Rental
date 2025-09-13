@@ -87,7 +87,7 @@ const AboutUs = () => {
                   <p className='text-sm text-primary font-medium'>Full Stack Developer</p>
                   <p className='text-xs text-gray-600 mb-2'>Backend & Database</p>
                   <a 
-                    href="https://yourprofessionalwebsite.com" 
+                    href="https://vishalthakur-portfolio.vercel.app/" 
                     target="_blank" 
                     rel="noopener noreferrer"
                     className="text-sm font-medium text-blue-600 hover:underline"
