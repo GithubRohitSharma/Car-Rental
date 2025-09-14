@@ -33,7 +33,7 @@ const Dashboard = () => {
 
   // Chart colors
   const chartColors = [
-    '#3B82F6', '#10B981', '#F59E0B', '#EF4444', 
+    '#3B82F6', '#10B981', '#F59E0B', '#EF4444',
     '#8B5CF6', '#06B6D4', '#84CC16', '#F97316'
   ]
 
@@ -44,7 +44,7 @@ const Dashboard = () => {
       const { data } = await axios.get('/api/owner/analytics', {
         params: filters
       })
-      
+
       if (data.success) {
         setAnalyticsData(data.analyticsData)
       } else {
@@ -61,6 +61,7 @@ const Dashboard = () => {
     if (isOwner) {
       fetchAnalyticsData()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOwner, filters])
 
   // Sort table data
@@ -74,11 +75,11 @@ const Dashboard = () => {
 
   const getSortedData = (data, key) => {
     if (!sortConfig.key) return data
-    
+
     return [...data].sort((a, b) => {
       const aValue = a[sortConfig.key]
       const bValue = b[sortConfig.key]
-      
+
       if (sortConfig.direction === 'asc') {
         return aValue > bValue ? 1 : -1
       } else {
@@ -93,16 +94,16 @@ const Dashboard = () => {
     const maxEarning = Math.max(...Object.values(analyticsData.monthlyEarnings || {})) || 1
 
     return (
-      <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+      <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm w-full">
         <h3 className="text-lg font-semibold mb-4 text-gray-800">Monthly Earnings</h3>
-        <div className="flex items-end justify-between h-64 gap-2 px-4">
+        <div className="flex items-end justify-between h-56 sm:h-64 gap-2 px-2 sm:px-4 overflow-x-auto">
           {months.length > 0 ? months.map((month, index) => {
             const earning = analyticsData.monthlyEarnings[month]
             const height = Math.max((earning / maxEarning) * 200, 4) // Minimum height of 4px
             const monthName = new Date(month + '-01').toLocaleDateString('en-US', { month: 'short' })
 
             return (
-              <div key={month} className="flex flex-col items-center group relative flex-1">
+              <div key={month} className="flex flex-col items-center group relative flex-shrink-0" style={{ minWidth: 32 }}>
                 <div className="relative w-full max-w-12">
                   <div
                     className="w-full bg-gradient-to-t from-blue-500 to-blue-400 hover:from-blue-600 hover:to-blue-500 transition-all duration-200 rounded-t-sm cursor-pointer"
@@ -135,7 +136,7 @@ const Dashboard = () => {
     const maxRate = Math.max(...analyticsData.occupancyRates.map(car => car.occupancyRate), 1)
 
     return (
-      <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+      <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm w-full">
         <h3 className="text-lg font-semibold mb-4 text-gray-800">Car Occupancy Rates</h3>
         <div className="space-y-4">
           {analyticsData.occupancyRates.length > 0 ? analyticsData.occupancyRates.map((car, index) => (
@@ -155,7 +156,7 @@ const Dashboard = () => {
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-3 flex-1">
+              <div className="flex items-center gap-3 flex-1 min-w-0">
                 <div className="flex-1 bg-gray-200 rounded-full h-3 relative overflow-hidden">
                   <div
                     className={`h-3 rounded-full transition-all duration-300 ${
@@ -190,7 +191,7 @@ const Dashboard = () => {
 
     if (total === 0) {
       return (
-        <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+        <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm w-full">
           <h3 className="text-lg font-semibold mb-4 text-gray-800">Most Rented Cars</h3>
           <div className="text-center py-8">
             <div className="w-16 h-16 mx-auto mb-3 opacity-30 text-gray-400">
@@ -207,10 +208,10 @@ const Dashboard = () => {
     let currentAngle = 0
 
     return (
-      <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+      <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm w-full">
         <h3 className="text-lg font-semibold mb-4 text-gray-800">Most Rented Cars</h3>
-        <div className="flex flex-col lg:flex-row items-center gap-6">
-          <div className="relative w-32 h-32">
+        <div className="flex flex-col sm:flex-row items-center gap-6">
+          <div className="relative w-28 h-28 sm:w-32 sm:h-32">
             <svg viewBox="0 0 42 42" className="w-32 h-32 transform -rotate-90">
               <circle
                 cx="21"
@@ -249,9 +250,9 @@ const Dashboard = () => {
               </div>
             </div>
           </div>
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 space-y-2 w-full">
             {analyticsData.mostRentedCars.map((car, index) => (
-              <div key={car._id} className="flex items-center gap-3 p-2 rounded hover:bg-gray-50 transition-colors">
+              <div key={car._id} className="flex items-center gap-3 p-2 rounded hover:bg-gray-50 transition-colors w-full">
                 <div
                   className="w-3 h-3 rounded-full flex-shrink-0"
                   style={{ backgroundColor: chartColors[index % chartColors.length] }}
@@ -270,7 +271,6 @@ const Dashboard = () => {
       </div>
     )
   }
-
   if (loading) {
     return (
       <div className='px-4 pt-6 sm:pt-8 lg:pt-10 md:px-6 lg:px-10 flex-1'>
@@ -282,7 +282,7 @@ const Dashboard = () => {
   }
 
   return (
-    <div className='px-4 pt-6 sm:pt-8 lg:pt-10 md:px-6 lg:px-10 flex-1'>
+    <div className='px-2 sm:px-4 pt-6 sm:pt-8 lg:pt-10 md:px-6 lg:px-10 flex-1 w-full overflow-x-hidden'>
       <Title 
         title="Dashboard" 
         subTitle="Track your rental business performance with detailed insights and metrics"
@@ -290,13 +290,13 @@ const Dashboard = () => {
 
       {/* Filters */}
       <div className="bg-white p-4 rounded-lg border border-gray-200 mb-6">
-        <div className="flex flex-wrap gap-4 items-center">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Time Period</label>
             <select
               value={filters.dateRange}
               onChange={(e) => setFilters(prev => ({ ...prev, dateRange: e.target.value }))}
-              className="border border-gray-300 rounded-md px-3 py-2 text-sm"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
             >
               <option value="month">This Month</option>
               <option value="year">This Year</option>
@@ -312,7 +312,7 @@ const Dashboard = () => {
                   type="date"
                   value={filters.startDate}
                   onChange={(e) => setFilters(prev => ({ ...prev, startDate: e.target.value }))}
-                  className="border border-gray-300 rounded-md px-3 py-2 text-sm"
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -321,7 +321,7 @@ const Dashboard = () => {
                   type="date"
                   value={filters.endDate}
                   onChange={(e) => setFilters(prev => ({ ...prev, endDate: e.target.value }))}
-                  className="border border-gray-300 rounded-md px-3 py-2 text-sm"
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
                 />
               </div>
             </>
@@ -332,7 +332,7 @@ const Dashboard = () => {
             <select
               value={filters.carType}
               onChange={(e) => setFilters(prev => ({ ...prev, carType: e.target.value }))}
-              className="border border-gray-300 rounded-md px-3 py-2 text-sm"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
             >
               <option value="all">All Cars</option>
               <option value="SUV">SUV</option>
@@ -407,10 +407,9 @@ const Dashboard = () => {
         {analyticsData.mostRentedCars.length > 0 && renderMostRentedChart()}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-1 gap-6 mb-6">
+      <div className="grid grid-cols-1 gap-6 mb-6">
         {analyticsData.occupancyRates.length > 0 && renderOccupancyChart()}
       </div>
-
       {/* Revenue per Car Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
         <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
@@ -418,95 +417,97 @@ const Dashboard = () => {
           <p className="text-sm text-gray-600">Detailed breakdown of earnings by vehicle</p>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
-              <tr>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Car Details
-                </th>
-                <th
-                  className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors"
-                  onClick={() => handleSort('totalRevenue')}
-                >
-                  <div className="flex items-center gap-1">
-                    Revenue
-                    {sortConfig.key === 'totalRevenue' && (
-                      <span className="text-blue-500">{sortConfig.direction === 'asc' ? '↑' : '↓'}</span>
-                    )}
-                  </div>
-                </th>
-                <th
-                  className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors"
-                  onClick={() => handleSort('totalBookings')}
-                >
-                  <div className="flex items-center gap-1">
-                    Bookings
-                    {sortConfig.key === 'totalBookings' && (
-                      <span className="text-blue-500">{sortConfig.direction === 'asc' ? '↑' : '↓'}</span>
-                    )}
-                  </div>
-                </th>
-                <th
-                  className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors"
-                  onClick={() => handleSort('averageRate')}
-                >
-                  <div className="flex items-center gap-1">
-                    Avg. Rate
-                    {sortConfig.key === 'averageRate' && (
-                      <span className="text-blue-500">{sortConfig.direction === 'asc' ? '↑' : '↓'}</span>
-                    )}
-                  </div>
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
-                  Status
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-100">
-              {getSortedData(analyticsData.revenuePerCar, sortConfig.key).map((car, index) => (
-                <tr key={car._id} className="hover:bg-blue-50 transition-colors">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <img
-                        src={car.image || '/api/placeholder/48/32'}
-                        alt={`${car.brand} ${car.model}`}
-                        className="w-12 h-8 object-cover rounded border border-gray-200 mr-3"
-                      />
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">
-                          {car.brand} {car.model}
-                        </div>
-                        <div className="text-sm text-gray-500">{car.year} • {car.category}</div>
-                      </div>
+        <div className="overflow-x-auto w-full">
+          <div className="inline-block min-w-full align-middle px-4 sm:px-0">
+            <table className="min-w-full">
+              <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
+                <tr>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                    Car Details
+                  </th>
+                  <th
+                    className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors"
+                    onClick={() => handleSort('totalRevenue')}
+                  >
+                    <div className="flex items-center gap-1">
+                      Revenue
+                      {sortConfig.key === 'totalRevenue' && (
+                        <span className="text-blue-500">{sortConfig.direction === 'asc' ? '↑' : '↓'}</span>
+                      )}
                     </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-green-600">
-                      {currency}{car.totalRevenue.toLocaleString()}
+                  </th>
+                  <th
+                    className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors"
+                    onClick={() => handleSort('totalBookings')}
+                  >
+                    <div className="flex items-center gap-1">
+                      Bookings
+                      {sortConfig.key === 'totalBookings' && (
+                        <span className="text-blue-500">{sortConfig.direction === 'asc' ? '↑' : '↓'}</span>
+                      )}
                     </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900 font-medium">{car.totalBookings}</div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900 font-medium">
-                      {currency}{car.averageRate.toLocaleString()}
+                  </th>
+                  <th
+                    className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors"
+                    onClick={() => handleSort('averageRate')}
+                  >
+                    <div className="flex items-center gap-1">
+                      Avg. Rate
+                      {sortConfig.key === 'averageRate' && (
+                        <span className="text-blue-500">{sortConfig.direction === 'asc' ? '↑' : '↓'}</span>
+                      )}
                     </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
-                      car.isAvailable
-                        ? 'bg-green-100 text-green-800 border border-green-200'
-                        : 'bg-red-100 text-red-800 border border-red-200'
-                    }`}>
-                      {car.isAvailable ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
+                  </th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                    Status
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-100">
+                {getSortedData(analyticsData.revenuePerCar, sortConfig.key).map((car, index) => (
+                  <tr key={car._id} className="hover:bg-blue-50 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <img
+                          src={car.image || '/api/placeholder/48/32'}
+                          alt={`${car.brand} ${car.model}`}
+                          className="w-12 h-8 object-cover rounded border border-gray-200 mr-3"
+                        />
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">
+                            {car.brand} {car.model}
+                          </div>
+                          <div className="text-sm text-gray-500">{car.year} • {car.category}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-green-600">
+                        {currency}{car.totalRevenue.toLocaleString()}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-900 font-medium">{car.totalBookings}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-900 font-medium">
+                        {currency}{car.averageRate.toLocaleString()}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
+                        car.isAvailable
+                          ? 'bg-green-100 text-green-800 border border-green-200'
+                          : 'bg-red-100 text-red-800 border border-red-200'
+                      }`}>
+                        {car.isAvailable ? 'Active' : 'Inactive'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {analyticsData.revenuePerCar.length === 0 && (

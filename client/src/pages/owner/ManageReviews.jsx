@@ -84,7 +84,7 @@ const ManageReviews = () => {
               className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow p-6"
             >
               {/* Car and Review Header */}
-              <div className="flex items-start justify-between mb-4">
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-4">
                 <div className="flex items-center gap-4">
                   <img 
                     src={review.car.image} 
@@ -108,7 +108,7 @@ const ManageReviews = () => {
                   </div>
                 </div>
                 
-                <div className="text-right">
+                <div className="text-left md:text-right">
                   <p className="text-sm text-gray-500">
                     Reviewed on {new Date(review.createdAt).toLocaleDateString()}
                   </p>
